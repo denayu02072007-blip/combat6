@@ -1,4 +1,4 @@
-// GTASA Combat v0.2 - GTA SA Android 2.00 (armeabi-v7a), AML
+// GTASA Combat v0.3 - GTA SA Android 2.00 (armeabi-v7a), AML
 // Belum diuji di perangkat. Semua aksi game dijalankan di thread CGame::Process.
 #include <mod/amlmod.h>
 #include <android/log.h>
@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <math.h>
 
-MYMOD(net.custom.gtasa.combat, GTASACombat, 0.2, Custom)
+MYMOD(net.custom.gtasa.combat, GTASACombat, 0.3, Custom)
 
 static struct Cfg {
     float ButtonX = 0.944f, ButtonY = 0.76f, ButtonSize = 0.09f, Deadzone = 0.45f, HoldMs = 180,
@@ -26,7 +26,8 @@ static void Log(const char* fmt, ...) {
 }
 
 static void LoadConfig() {
-    const char* dirs[] = { "/storage/emulated/0/Android/data/com.rockstargames.gtasa/mods/",
+    const char* dirs[] = { "/storage/emulated/0/Android_unprotected/data/com.rockstargames.gtasa/mods/",
+                           "/storage/emulated/0/Android/data/com.rockstargames.gtasa/mods/",
                            "/storage/emulated/0/AMLMods/com.rockstargames.gtasa/" };
     const struct { const char* k; float* v; } keys[] = {
         #define K(n) { #n, &cfg.n }
@@ -35,13 +36,18 @@ static void LoadConfig() {
         #undef K
     };
     FILE* ini = nullptr; int d = 0; char path[256];
-    for (int i = 0; i < 2 && !ini; ++i) {
+    for (int i = 0; i < 3 && !ini; ++i) {
         snprintf(path, sizeof path, "%scombat.ini", dirs[i]);
         if ((ini = fopen(path, "r"))) d = i;
+    }
+    for (int i = 0; i < 3 && !ini; ++i) {
+        snprintf(path, sizeof path, "%scombat.ifp", dirs[i]);
+        if (FILE* f = fopen(path, "rb")) { d = i; fclose(f); break; }
     }
     snprintf(logPath, sizeof logPath, "%scombat.log", dirs[d]);
     snprintf(ifpPath, sizeof ifpPath, "%scombat.ifp", dirs[d]);
     if (FILE* f = fopen(logPath, "w")) fclose(f);
+    Log("GTASACombat 0.3, folder: %s", dirs[d]);
     if (!ini) { Log("combat.ini tidak ada, pakai bawaan"); return; }
     char line[128], k[32]; float v;
     while (fgets(line, sizeof line, ini))
@@ -118,8 +124,12 @@ static void* CombatBlock() {
 static void Play(void* ped, int i) {
     void* clump = *(void**)((char*)ped + 0x18);
     void* block = CombatBlock();
-    if (!clump || !block || !animFlags[i]) return;
-    void* hier = GetHier(animName[i], block);
+    static bool told[A_COUNT];
+    void* hier = (clump && block && animFlags[i]) ? GetHier(animName[i], block) : nullptr;
+    if (!told[i]) {
+        told[i] = true;
+        Log("play %s: clump=%d block=%d flag=0x%x anim=%d", animName[i], !!clump, !!block, animFlags[i], !!hier);
+    }
     if (!hier) return;
     if (char* a = (char*)BlendHier(clump, hier, animFlags[i], 8.0f)) {
         *(float*)(a + 0x20) = 0;               // waktu anim dari awal
