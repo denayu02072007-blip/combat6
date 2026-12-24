@@ -1,0 +1,35 @@
+BUILD DARI HP (sekali saja)
+1. Buat akun GitHub, lalu buat repository baru.
+2. Add file > Upload files: main.cpp, Android.mk, Application.mk, combat.ini, combat.ifp, INSTALL.txt
+   (repo lama: timpa file-nya, dan ganti isi build.yml juga)
+3. Add file > Create new file, nama: .github/workflows/build.yml
+   Tempel isi build.yml, lalu Commit.
+4. Buka tab Actions, tunggu centang hijau, unduh "GTASACombat-siap-pasang" (ZIP).
+   Kalau merah: salin pesan error-nya dan kirim ke Claude.
+
+PASANG (GTA SA 2.00 + AML)
+1. Backup save game.
+2. Salin libGTASACombat.so, combat.ini, dan combat.ifp ke
+   Android/data/com.rockstargames.gtasa/mods/
+3. Jalankan game single player (bukan SA-MP).
+4. FC? Hapus libGTASACombat.so, lalu kirim mods/combat.log.
+
+TOMBOL (lingkaran kanan bawah)
+Tap            = block; tap tepat sebelum kena = parry
+Tahan          = block terus
+Geser kiri/kanan/bawah/atas = dodge kiri/kanan/mundur/maju
+Tombol oranye  = tap untuk counter
+
+SUDAH DITULIS (belum diuji di HP)
+combat.ifp berisi 13 animasi, disusun dari gerakan ped.ifp kamu.
+Dipakai plugin (9): Block, Parry, Dodge x4, Counter Punch, Counter Hook,
+Stagger (musuh setelah kena parry). ped.ifp asli tidak diubah.
+Di file tapi belum dipakai: Idle, Enemy Punch, Hit Reaction, Recovery.
+
+BELUM ADA
+AI/kombo musuh baru, CJ otomatis menghadap musuh saat counter,
+pengaturan jarak dodge dan frekuensi serangan, preset MEDIUM/HIGH.
+
+CATATAN OPPO A17k
+Game 2.00 = 32-bit (armeabi-v7a). FPS tidak dikunci. Kalau tombol meleset,
+ubah ButtonX/ButtonY. Kalau dodge terlalu sulit, naikkan DodgeMs.
